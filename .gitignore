@@ -1,0 +1,14 @@
+# Personal config and credentials: never commit these
+bins.yaml
+credentials.json
+token.json
+
+# Logs can contain email subjects
+*.log
+
+# Real launchd file (contains your username); only the .example is tracked
+com.*.plist
+
+__pycache__/
+*.pyc
+.DS_Store

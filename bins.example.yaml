@@ -1,0 +1,246 @@
+# ============================================================
+# Example configuration for Email Buddy.
+#
+# SETUP: copy this file to bins.yaml and replace every "your..." placeholder
+# with the real sender domains from your own inbox. bins.yaml is git-ignored,
+# so your real config never gets committed.
+#
+#   cp bins.example.yaml bins.yaml
+#
+# Match types (a bin can use several):
+#   from_domains:     sender domains. Matches the domain itself and any
+#                     subdomain ("yourbank.com" also catches "alerts.yourbank.com").
+#                     When several bins match, the MOST SPECIFIC (longest) domain
+#                     wins, so list order doesn't matter for domains.
+#   subject_keywords: whole-word match on the subject ("sale" does not match
+#                     "Sales Media"). Only used when no domain matched.
+#   header_contains:  header names that must be present (e.g. List-Unsubscribe).
+#   gmail_category:   CATEGORY_PROMOTIONS / SOCIAL / UPDATES / FORUMS / PERSONAL
+#   fallback: true    catch-all bin (exactly one, keep it last).
+#
+# Keyword/category rules are checked top to bottom; first match wins.
+# "label" is the Gmail label that gets created and applied.
+# ============================================================
+
+bins:
+  - name: "Social"
+    label: "Social"
+    color:
+      background: "#4a86e8"
+      text: "#ffffff"
+    match:
+      from_domains: ["linkedin.com"]
+      subject_keywords: ["job alert"]
+
+  # Job-search tools and job-alert feeds.
+  - name: "JobAlerts"
+    label: "JobAlerts"
+    color:
+      background: "#a4c2f4"
+      text: "#000000"
+    match:
+      from_domains: ["yourjobtracker.com", "yourjobboard.com"]
+
+  - name: "FoodDelivery"
+    label: "FoodDelivery"
+    color:
+      background: "#ffad47"
+      text: "#000000"
+    match:
+      from_domains: ["yourdeliveryapp.com"]
+
+  # Real application traffic: employers and applicant-tracking systems.
+  # Keep subject keywords specific; bare "job" or "apply" pulls in newsletters.
+  - name: "Career"
+    label: "Career"
+    color:
+      background: "#16a766"
+      text: "#ffffff"
+    match:
+      from_domains: ["youremployer.com", "yourapplicanttracker.com"]
+      subject_keywords: ["application received", "your application", "thank you for applying",
+        "interview", "offer letter", "next steps", "status update"]
+
+  # Lease, school, renters insurance: low volume, high stakes.
+  - name: "Housing"
+    label: "Housing"
+    color:
+      background: "#2da2bb"
+      text: "#ffffff"
+    match:
+      from_domains: ["yourlandlord.com", "yourschool.edu", "yourinsurer.com"]
+
+  # Developer accounts and repository threads.
+  - name: "Dev"
+    label: "Dev"
+    color:
+      background: "#464646"
+      text: "#ffffff"
+    match:
+      from_domains: ["github.com", "yourhostingprovider.com"]
+
+  # Trips and rides. Marketing from the same brands is caught by the more
+  # specific promo domains in Promotions below.
+  - name: "Travel"
+    label: "Travel"
+    color:
+      background: "#cf8933"
+      text: "#ffffff"
+    match:
+      from_domains: ["yourairline.com", "yourrideshare.com"]
+
+  - name: "Shopping"
+    label: "Shopping"
+    color:
+      background: "#fad165"
+      text: "#000000"
+    match:
+      from_domains: ["yourstore.com"]
+
+  - name: "Brokerage"
+    label: "Brokerage"
+    color:
+      background: "#43d692"
+      text: "#000000"
+    match:
+      from_domains: ["yourbroker.com"]
+
+  - name: "Finances"
+    label: "Finances"
+    color:
+      background: "#285bac"
+      text: "#ffffff"
+    match:
+      from_domains: ["yourbank.com", "yourmutualfund.com", "yourcreditcard.com"]
+      subject_keywords: ["statement", "payment due", "account alert", "overdraft"]
+
+  - name: "Substack"
+    label: "Substack"
+    color:
+      background: "#8e63ce"
+      text: "#ffffff"
+    match:
+      from_domains: ["substack.com"]
+
+  - name: "Newsletters"
+    label: "Newsletters"
+    color:
+      background: "#fad165"
+      text: "#000000"
+    match:
+      from_domains: ["yournewsletter.com", "news.yourbroker.com"]
+      subject_keywords: ["weekly digest"]
+
+  # Brand marketing. The gmail_category line is the safety net: anything Gmail
+  # itself files under Promotions lands here instead of Uncategorized.
+  - name: "Promotions"
+    label: "Promotions"
+    color:
+      background: "#f691b3"
+      text: "#000000"
+    match:
+      gmail_category: "CATEGORY_PROMOTIONS"
+      from_domains: ["yourrestaurant.com", "yourclothingbrand.com", "mkt.yourairline.com",
+        "marketing.yourrideshare.com", "yourgrocery.com"]
+      subject_keywords: ["%", "sale", "discount", "deal", "last chance", "free shipping", "coupon"]
+
+  - name: "Uncategorized"
+    label: "Uncategorized"
+    color:
+      background: "#999999"
+      text: "#ffffff"
+    match:
+      fallback: true
+
+# ============================================================
+# "Needs Action" rules, evaluated in this order (first decision wins):
+#   1. always_senders         exact address -> flag (ignores age)
+#   2. max_age_days           older mail is never flagged
+#   3. always_domains         domain -> flag; only_if_subject_contains limits it
+#                             to some of that domain's mail
+#   4. suppress_keywords      never flag (one-time codes, welcome mail)
+#   5. exempt_bins            never flag
+#   6. high_priority_keywords -> High
+#   7. keywords / reply thread / date pattern in priority_bins
+# ============================================================
+action:
+  label: "Act"                 # produces Act/High, Act/Medium, Act/Low
+
+  # Mail older than this can't need action anymore.
+  max_age_days: 14
+
+  always_senders: []
+    # - address: "someone@example.com"
+    #   priority: "High"
+
+  always_domains:
+    # Only messages from real people, not job-alert digests.
+    - domain: "linkedin.com"
+      priority: "Medium"
+      only_if_subject_contains: ["messaged you", "new message", "new messages", "sent you", "inmail"]
+    # Gmail storage warnings: if storage is full, new mail stops arriving.
+    - domain: "google.com"
+      priority: "High"
+      only_if_subject_contains: ["storage"]
+
+  suppress_keywords:
+    - "security code"
+    - "verification code"
+    - "verify code"
+    - "one-time"
+    - "login code"
+    - "your code is"
+    - "welcome to"
+
+  exempt_bins:
+    - "Substack"
+    - "Newsletters"
+    - "Promotions"
+    - "Social"
+    - "JobAlerts"
+    - "FoodDelivery"
+
+  # Urgent on their own, in any non-exempt bin.
+  high_priority_keywords:
+    - "signature"
+    - "action required"
+    - "payment due"
+    - "past due"
+    - "overdue"
+    - "fee reminder"
+    - "is delayed"
+    - "has been delayed"
+    - "flight cancelled"
+
+  keywords:
+    - "please respond"
+    - "please confirm"
+    - "confirm your"
+    - "verify your"
+    - "due by"
+    - "deadline"
+    - "expires"
+    - "response needed"
+    - "rsvp"
+
+  # Bins where a date in the subject/snippet also triggers a flag.
+  priority_bins:
+    - name: "Career"
+      priority: "Medium"
+    - name: "Finances"
+      priority: "High"
+    - name: "Housing"
+      priority: "High"
+
+  default_priority: "Medium"
+
+  priority_colors:
+    High:
+      background: "#fb4c2f"
+      text: "#ffffff"
+    Medium:
+      background: "#ffad47"
+      text: "#000000"
+    Low:
+      background: "#16a766"
+      text: "#ffffff"

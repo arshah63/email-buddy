@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.emailbuddy.sorter</string>
+
+    <!-- Runs the sorter in apply mode, unattended, over the last day of mail.
+         Replace YOUR_USERNAME with your macOS username. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/YOUR_USERNAME/email-buddy/sorter.py</string>
+        <string>--apply</string>
+        <string>--days</string>
+        <string>1</string>
+        <string>--yes</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/YOUR_USERNAME/email-buddy</string>
+
+    <!-- Every 30 minutes while the Mac is awake -->
+    <key>StartInterval</key>
+    <integer>1800</integer>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/YOUR_USERNAME/email-buddy/sorter.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/YOUR_USERNAME/email-buddy/sorter-error.log</string>
+</dict>
+</plist>
